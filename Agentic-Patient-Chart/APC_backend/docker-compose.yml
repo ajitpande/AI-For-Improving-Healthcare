@@ -1,0 +1,37 @@
+# Optional real back-end services. The Python code runs without any of them.
+# Start what you need:  docker compose --profile fhir --profile terminology up -d
+services:
+  hapi-fhir:            # Layer E: FHIR R4 server + clinical reasoning (CQL) module
+    image: hapiproject/hapi:latest
+    profiles: ["fhir"]
+    ports: ["8080:8080"]
+    environment:
+      hapi.fhir.cr.enabled: "true"          # clinical reasoning / CQL; check the HAPI JPA starter docs for your version
+      hapi.fhir.fhir_version: R4
+
+  snowstorm-lite:       # Layer E: SNOMED CT terminology server (FHIR terminology API)
+    image: snomedinternational/snowstorm-lite:latest
+    profiles: ["terminology"]
+    ports: ["8085:8080"]
+    command: ["--admin.password=change-me"]
+    volumes: ["snowstorm-lite-data:/app/lucene-index"]
+    # Load the licensed SNOMED CT US Edition RF2 package after start-up.
+    # See scripts/load_snomed.sh and the Snowstorm Lite README for the exact upload call.
+
+  postgres:             # Layer E: production Fact Store and note index (pgvector)
+    image: pgvector/pgvector:pg16
+    profiles: ["db"]
+    ports: ["5432:5432"]
+    environment: {POSTGRES_USER: apc, POSTGRES_PASSWORD: apc, POSTGRES_DB: apc}
+    volumes: ["pg-data:/var/lib/postgresql/data"]
+
+  keycloak:             # Layer B: OpenID Connect for the sandbox (an EHR's SMART server replaces it in production)
+    image: quay.io/keycloak/keycloak:26.0
+    profiles: ["auth"]
+    command: ["start-dev"]
+    ports: ["8081:8080"]
+    environment: {KC_BOOTSTRAP_ADMIN_USERNAME: admin, KC_BOOTSTRAP_ADMIN_PASSWORD: change-me}
+
+volumes:
+  snowstorm-lite-data:
+  pg-data:

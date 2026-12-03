@@ -1,0 +1,9 @@
+# Backend: layers B-F (tested with the versions shown)
+fastapi>=0.165,<1          # Layer B: Chart API
+uvicorn>=0.54,<1           # Layer B: ASGI server
+pydantic>=2.13,<3          # Layer B: request and response schemas
+httpx>=0.29,<1             # Layer D/E: FHIR server, Snowstorm and CQL engine clients
+langgraph>=1.2,<2          # Layer C: Supervisor state graph
+mcp>=2.3,<3                # Layer D: MCP server (MCPServer, SDK v2)
+anthropic>=2.16,<3         # Layer F: optional Claude LLM (offline template mode needs no key)
+pytest>=9,<10              # tests

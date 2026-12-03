@@ -1,0 +1,6 @@
+# GUI: layer A (tested with the versions shown)
+streamlit>=1.68,<2
+pandas>=3,<4
+httpx>=0.29,<1
+# In-process mode (APC_GUI_MODE=inprocess) also needs the backend requirements:
+#   pip install -r ../requirements.txt
